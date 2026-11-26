@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WaterWatch — Monitoreo Inteligente del Nivel de Agua</title>
+  <style>
+    /* ==========================================================================
+       1. Variables CSS para Temas (Oscuro por defecto & Claro)
+       ========================================================================== */
+    :root {
+      /* Tema Oscuro (Dark Tech / Industrial IoT) */
+      --bg-body: #060d1a;
+      --bg-surface: #0b162c;
+      --bg-card: #101f3d;
+      --bg-card-elevated: #162950;
+      --bg-navbar: rgba(6, 13, 26, 0.84);
+      --bg-glass: rgba(16, 31, 61, 0.72);
+      --bg-input: #1e293b;
+      --bg-tank: linear-gradient(90deg, rgba(255,255,255,0.08) 0%, rgba(15,23,42,0.58) 22%, rgba(15,23,42,0.75) 78%, rgba(255,255,255,0.06) 100%);
+      --bg-footer: #040914;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-accent: rgba(34, 211, 238, 0.34);
+
+      --accent-primary: #06b6d4;
+      --accent-bright: #22d3ee;
+      --accent-secondary: #3b82f6;
+      --accent-glow: rgba(6, 182, 212, 0.28);
+      --accent-soft-bg: rgba(6, 182, 212, 0.13);
+
+      --hero-gradient: linear-gradient(135deg, #ffffff 15%, #bae6fd 65%, #22d3ee 100%);
+      --grid-line: rgba(56, 189, 248, 0.05);
+      --shadow-card: 0 18px 40px rgba(2, 6, 23, 0.48);
+
+      --status-ok: #10b981;
+      --status-ok-text: #6ee7b7;
+      --status-ok-bg: rgba(16, 185, 129, 0.14);
+
+      --status-warn: #f59e0b;
+      --status-warn-text: #fde68a;
+      --status-warn-bg: rgba(245, 158, 11, 0.16);
+
+      --status-crit: #ef4444;
+      --status-crit-text: #fecaca;
+      --status-crit-bg: rgba(239, 68, 68, 0.18);
+
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.22s ease;
+    }
+
+    /* Tema Claro (Light Mode limpio y de alto contraste) */
+    [data-theme="light"] {
+      --bg-body: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-card-elevated: #eff6ff;
+      --bg-navbar: rgba(255, 255, 255, 0.88);
+      --bg-glass: rgba(255, 255, 255, 0.86);
+      --bg-input: #cbd5e1;
+      --bg-tank: linear-gradient(90deg, rgba(148,163,184,0.22) 0%, rgba(241,245,249,0.75) 22%, rgba(226,232,240,0.85) 78%, rgba(148,163,184,0.2) 100%);
+      --bg-footer: #e2e8f0;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --border-subtle: rgba(15, 23, 42, 0.11);
+      --border-accent: rgba(2, 132, 199, 0.35);
+
+      --accent-primary: #0284c7;
+      --accent-bright: #0369a1;
+      --accent-secondary: #2563eb;
+      --accent-glow: rgba(2, 132, 199, 0.22);
+      --accent-soft-bg: rgba(2, 132, 199, 0.1);
+
+      --hero-gradient: linear-gradient(135deg, #0f172a 15%, #0369a1 65%, #0284c7 100%);
+      --grid-line: rgba(2, 132, 199, 0.06);
+      --shadow-card: 0 14px 34px rgba(15, 23, 42, 0.08);
+
+      --status-ok: #059669;
+      --status-ok-text: #065f46;
+      --status-ok-bg: rgba(16, 185, 129, 0.14);
+
+      --status-warn: #d97706;
+      --status-warn-text: #92400e;
+      --status-warn-bg: rgba(245, 158, 11, 0.16);
+
+      --status-crit: #dc2626;
+      --status-crit-text: #991b1b;
+      --status-crit-bg: rgba(239, 68, 68, 0.14);
+    }
+
+    /* ==========================================================================
+       2. Reset & Estilos Globales
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: var(--font-sans);
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      line-height: 1.6;
+      transition: var(--transition);
+    }
+
+    body {
+      overflow-x: hidden;
+      background-color: var(--bg-body);
+      background-image:
+        radial-gradient(circle at 12% 8%, var(--accent-soft-bg), transparent 36%),
+        radial-gradient(circle at 88% 28%, rgba(59, 130, 246, 0.08), transparent 40%);
+      transition: var(--transition);
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* ==========================================================================
+       3. Header / Navbar Fija + Botón Cambio de Tema
+       ========================================================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-navbar);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: var(--transition);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 68px;
+      padding: 0.45rem 0;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent-secondary), var(--accent-primary));
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      box-shadow: 0 4px 16px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+    }
+
+    .nav-links a {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-bright);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    /* Barra secundaria de navegación rápida solo en móvil */
+    .mobile-subnav {
+      display: none;
+      border-top: 1px solid var(--border-subtle);
+      padding: 0.45rem 1rem;
+      gap: 0.5rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .mobile-subnav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mobile-subnav a {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 0.32rem 0.78rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+
+    .mobile-subnav a:hover,
+    .mobile-subnav a:active {
+      color: var(--accent-bright);
+      border-color: var(--border-accent);
+    }
+
+    .nav-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.38rem 0.85rem;
+      border-radius: 999px;
+      background: var(--status-ok-bg);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--status-ok-text);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--status-ok);
+      box-shadow: 0 0 10px var(--status-ok);
+      animation: pulseGlow 1.8s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.48rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-accent);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .theme-toggle-btn:hover {
+      background: var(--bg-card-elevated);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    /* ==========================================================================
+       4. Hero Section
+       ========================================================================== */
+    .hero {
+      position: relative;
+      padding: 4.75rem 0 4.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 46px 46px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.42rem 1rem;
+      border-radius: 999px;
+      background: var(--accent-soft-bg);
+      border: 1px solid var(--border-accent);
+      color: var(--accent-bright);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 1.35rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.15rem, 4.3vw, 3.45rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.2rem;
+      background: var(--hero-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      max-width: 610px;
+      margin-bottom: 2.15rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.88rem 1.65rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-secondary), var(--accent-primary));
+      color: #ffffff;
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.07);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card-elevated);
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+    }
+
+    .hero-telemetry-card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      padding: 1.85rem;
+      box-shadow: var(--shadow-card);
+      transition: var(--transition);
+    }
+
+    .card-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1rem;
+      margin-bottom: 1.2rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-top-title {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-bright);
+    }
+
+    .hero-feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .hero-feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .hero-feature-item:hover {
+      border-color: var(--border-accent);
+    }
+
+    .feature-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--accent-soft-bg);
+      border: 1px solid var(--border-accent);
+      color: var(--accent-bright);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .hero-feature-item strong {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      margin-bottom: 0.2rem;
+    }
+
+    .hero-feature-item span {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      display: block;
+      line-height: 1.45;
+    }
+
+    /* ==========================================================================
+       5. Encabezados de Sección
+       ========================================================================== */
+    section {
+      padding: 4.85rem 0;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 730px;
+      margin: 0 auto 3.1rem;
+    }
+
+    .section-eyebrow {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-bright);
+      background: var(--accent-soft-bg);
+      border: 1px solid var(--border-accent);
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+      color: var(--text-primary);
+    }
+
+    .section-header p {
+      color: var(--text-secondary);
+      font-size: 1.02rem;
+    }
+
+    /* ==========================================================================
+       6. Simulador de Telemetría en Vivo (Inspirado en tu App Blynk)
+       ========================================================================== */
+    .simulator-section {
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    /* Banner Alerta Crítica */
+    .critical-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: linear-gradient(90deg, #dc2626, #ef4444);
+      border: 1px solid #fca5a5;
+      color: #ffffff;
+      padding: 1rem 1.5rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1.75rem;
+      box-shadow: 0 10px 30px rgba(239, 68, 68, 0.35);
+      animation: alertPulse 1.1s infinite alternate;
+    }
+
+    .critical-banner.active {
+      display: flex;
+    }
+
+    @keyframes alertPulse {
+      from { box-shadow: 0 8px 20px rgba(239, 68, 68, 0.28); }
+      to { box-shadow: 0 12px 34px rgba(239, 68, 68, 0.65); }
+    }
+
+    .critical-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .critical-banner-left strong {
+      display: block;
+      font-size: 1rem;
+    }
+
+    .critical-banner-left span {
+      font-size: 0.86rem;
+      opacity: 0.95;
+    }
+
+    /* Contenedor Principal Estilo Dashboard Blynk */
+    .blynk-dashboard-shell {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-card);
+      transition: var(--transition);
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .blynk-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding-bottom: 1.35rem;
+      margin-bottom: 1.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .blynk-app-title {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .blynk-online-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 12px #22c55e;
+      display: inline-block;
+    }
+
+    .blynk-header-tools {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .blynk-volume-pill {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.42rem 0.95rem;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-bright);
+    }
+
+    .blynk-bell-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .blynk-bell-badge.alerting {
+      background: var(--status-crit-bg);
+      border-color: var(--status-crit);
+      color: var(--status-crit);
+    }
+
+    /* Fila Superior: Tanque (Izquierda) + Nivel del Agua Gauge (Derecha) */
+    .blynk-primary-widgets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .blynk-widget-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.5rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transition: var(--transition);
+    }
+
+    .widget-caption {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 1.15rem;
+      text-align: center;
+    }
+
+    /* Widget Tanque Rectangular estilo Blynk con ondas */
+    .blynk-rect-tank {
+      position: relative;
+      width: 100%;
+      max-width: 245px;
+      height: 235px;
+      border-radius: 12px;
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      overflow: hidden;
+      box-shadow: inset 0 4px 18px rgba(2, 6, 23, 0.25);
+    }
+
+    [data-theme="light"] .blynk-rect-tank {
+      background: rgba(2, 132, 199, 0.12);
+      border-color: rgba(2, 132, 199, 0.28);
+    }
+
+    .liquid-body {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 62.8%;
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      transition: height 0.32s ease, background 0.32s ease;
+      z-index: 1;
+    }
+
+    .liquid-waves {
+      position: absolute;
+      top: -13px;
+      left: 0;
+      width: 200%;
+      height: 15px;
+      display: flex;
+      animation: waveScroll 3.2s linear infinite;
+    }
+
+    .liquid-waves svg {
+      width: 50%;
+      height: 100%;
+      fill: currentColor;
+    }
+
+    @keyframes waveScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .tank-volume-overlay {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 3;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      background: rgba(6, 13, 26, 0.62);
+      backdrop-filter: blur(6px);
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* Widget Gauge Circular estilo Blynk */
+    .gauge-wrapper {
+      position: relative;
+      width: 245px;
+      height: 235px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-svg {
+      width: 230px;
+      height: 210px;
+      overflow: visible;
+    }
+
+    .gauge-track {
+      fill: none;
+      stroke: var(--bg-input);
+      stroke-width: 13;
+      stroke-linecap: round;
+    }
+
+    .gauge-arc {
+      fill: none;
+      stroke: #0ea5e9;
+      stroke-width: 13;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.32s ease, stroke 0.32s ease;
+    }
+
+    .gauge-center-value {
+      position: absolute;
+      top: 47%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      font-weight: 700;
+      color: #0ea5e9;
+      transition: color 0.32s ease;
+      white-space: nowrap;
+    }
+
+    .gauge-number {
+      font-size: 2.55rem;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .gauge-percent-sign {
+      font-size: 1.15rem;
+      margin-left: 3px;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    .gauge-minmax-row {
+      width: 156px;
+      display: flex;
+      justify-content: space-between;
+      margin-top: -16px;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Fila Central: 3 LEDs Grandes (Tanque Normal, Tanque Medio, Tanque Bajo) */
+    .blynk-leds-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.45rem 1rem;
+      margin-bottom: 1.75rem;
+      transition: var(--transition);
+    }
+
+    .led-column-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+      text-align: center;
+    }
+
+    .led-column-label {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: color 0.25s ease;
+    }
+
+    .led-column-item.active .led-column-label {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .blynk-big-led {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: transparent;
+      border: 3px solid var(--border-subtle);
+      transition: all 0.28s ease;
+    }
+
+    /* Reflejo superior estilo LED Blynk */
+    .blynk-big-led::after {
+      content: "";
+      position: absolute;
+      top: 9px;
+      left: 12px;
+      width: 24px;
+      height: 14px;
+      border-radius: 50%;
+      border-top: 3px solid rgba(255, 255, 255, 0.85);
+      transform: rotate(-32deg);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .led-column-item.active .blynk-big-led::after {
+      opacity: 1;
+    }
+
+    .led-column-item.active .blynk-big-led.normal {
+      background: #43b638;
+      border-color: #2f8c26;
+      box-shadow: 0 0 24px rgba(67, 182, 56, 0.55);
+    }
+
+    .led-column-item.active .blynk-big-led.medium {
+      background: #f59e0b;
+      border-color: #d97706;
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.55);
+    }
+
+    .led-column-item.active .blynk-big-led.low {
+      background: #ef4444;
+      border-color: #dc2626;
+      box-shadow: 0 0 26px rgba(239, 68, 68, 0.65);
+    }
+
+    /* Fila Inferior: Gráfico Historial estilo Blynk */
+    .blynk-history-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.35rem 1.45rem;
+      margin-bottom: 1.5rem;
+      transition: var(--transition);
+    }
+
+    .history-title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .history-title-left {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .history-green-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.65);
+    }
+
+    .chart-canvas-wrap {
+      width: 100%;
+      height: 210px;
+      position: relative;
+    }
+
+    canvas#historyChart {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .history-range-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .range-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .range-pill {
+      padding: 0.34rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .range-pill.active {
+      background: #bef264;
+      color: #1a2e05;
+    }
+
+    /* Panel de Controles Interactivos del Simulador */
+    .simulator-controls-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.35rem 1.5rem;
+      transition: var(--transition);
+    }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 0.6rem;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      outline: none;
+      margin-bottom: 1.15rem;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      border: 3px solid var(--bg-surface);
+      box-shadow: 0 0 12px var(--accent-glow);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .quick-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.65rem;
+    }
+
+    .action-chip {
+      padding: 0.68rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .action-chip:hover {
+      background: var(--bg-card-elevated);
+      border-color: var(--accent-primary);
+    }
+
+    .action-chip.demo-running {
+      background: linear-gradient(135deg, var(--accent-secondary), var(--accent-primary));
+      border-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    /* Columna Derecha: Métricas Blynk & Gráfico Canvas */
+    .telemetry-column {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.2rem;
+    }
+
+    .blynk-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .blynk-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+    }
+
+    .blynk-badge {
+      background: #10b981;
+      color: #052e16;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 0.22rem 0.58rem;
+      border-radius: 6px;
+    }
+
+    .hardware-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .hw-status-pill {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.3rem 0.72rem;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .hw-status-pill.online {
+      background: var(--status-ok-bg);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--status-ok-text);
+    }
+
+    .telemetry-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.95rem;
+    }
+
+    .t-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 1.05rem 1.2rem;
+      transition: var(--transition);
+    }
+
+    .t-card-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+
+    .t-card-val {
+      font-family: var(--font-mono);
+      font-size: 1.72rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .t-card-sub {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-bright);
+      margin-top: 0.28rem;
+      display: block;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.58rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 75%;
+      background: linear-gradient(90deg, var(--accent-secondary), var(--accent-primary));
+      border-radius: 999px;
+      transition: width 0.35s ease, background 0.35s ease;
+    }
+
+    /* Gráfico Canvas */
+    .chart-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.15rem;
+      transition: var(--transition);
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+    }
+
+    .chart-header span {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .chart-header small {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent-bright);
+    }
+
+    .chart-canvas-wrap {
+      width: 100%;
+      height: 132px;
+      position: relative;
+    }
+
+    canvas#historyChart {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Caja de Estado Dinámico */
+    .alert-state-box {
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .alert-state-box.state-ok {
+      background: var(--status-ok-bg);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      color: var(--status-ok-text);
+    }
+
+    .alert-state-box.state-warn {
+      background: var(--status-warn-bg);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      color: var(--status-warn-text);
+    }
+
+    .alert-state-box.state-crit {
+      background: var(--status-crit-bg);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: var(--status-crit-text);
+    }
+
+    .state-badge-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .state-ok .state-badge-icon { background: var(--status-ok); color: #ffffff; }
+    .state-warn .state-badge-icon { background: var(--status-warn); color: #ffffff; }
+    .state-crit .state-badge-icon { background: var(--status-crit); color: #ffffff; }
+
+    .state-copy strong {
+      display: block;
+      font-size: 0.96rem;
+      color: var(--text-primary);
+      margin-bottom: 0.15rem;
+    }
+
+    .state-copy p {
+      font-size: 0.84rem;
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       7. Arquitectura del Hardware (6 Componentes Reales)
+       ========================================================================== */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .hw-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.8rem;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hw-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--border-accent);
+      box-shadow: var(--shadow-card);
+    }
+
+    .hw-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      background: var(--accent-soft-bg);
+      border: 1px solid var(--border-accent);
+      color: var(--accent-bright);
+      display: grid;
+      place-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .hw-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+      color: var(--text-primary);
+    }
+
+    .hw-card p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.35rem;
+    }
+
+    .hw-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .hw-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.28rem 0.65rem;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-bright);
+    }
+
+    /* ==========================================================================
+       8. Flujo de Funcionamiento (4 Pasos)
+       ========================================================================== */
+    .flow-section {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: var(--transition);
+    }
+
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+    }
+
+    .flow-step {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.75rem;
+      transition: var(--transition);
+    }
+
+    .flow-step:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-3px);
+    }
+
+    .flow-num {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-secondary), var(--accent-primary));
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.94rem;
+      display: grid;
+      place-items: center;
+      margin-bottom: 1.15rem;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .flow-step h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.55rem;
+      color: var(--text-primary);
+    }
+
+    .flow-step p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       9. Footer Completo con Creadores
+       ========================================================================== */
+    footer {
+      background: var(--bg-footer);
+      border-top: 1px solid var(--border-subtle);
+      padding: 4rem 0 2.75rem;
+      transition: var(--transition);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 2.5rem;
+      padding-bottom: 2.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+      align-items: start;
+    }
+
+    .footer-project-info h3 {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .footer-project-info p {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      max-width: 480px;
+      margin-bottom: 1.1rem;
+    }
+
+    .school-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-bright);
+      background: var(--accent-soft-bg);
+      border: 1px solid var(--border-accent);
+      padding: 0.38rem 0.9rem;
+      border-radius: 8px;
+    }
+
+    .creators-section h4 {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-bright);
+      margin-bottom: 1rem;
+    }
+
+    .creators-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+    }
+
+    .creator-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 1.05rem;
+      transition: var(--transition);
+    }
+
+    .creator-card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+    }
+
+    .creator-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent-soft-bg);
+      border: 1px solid var(--border-accent);
+      color: var(--accent-bright);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.86rem;
+      display: grid;
+      place-items: center;
+      margin-bottom: 0.65rem;
+    }
+
+    .creator-card strong {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .creator-card span {
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-bottom {
+      padding-top: 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       10. Responsividad
+       ========================================================================== */
+    @media (max-width: 980px) {
+      .hero-grid,
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 2.25rem;
+      }
+
+      .flow-grid,
+      .quick-actions-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .creators-cards {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .container {
+        padding: 0 1rem;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .nav-status-pill {
+        display: none;
+      }
+
+      .mobile-subnav {
+        display: flex;
+      }
+
+      .theme-toggle-btn {
+        padding: 0.44rem 0.82rem;
+        font-size: 0.8rem;
+      }
+
+      .hero {
+        padding: 2.6rem 0 3.1rem;
+      }
+
+      .hero h1 {
+        font-size: 1.95rem;
+      }
+
+      .hero-desc {
+        font-size: 0.98rem;
+        margin-bottom: 1.65rem;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+      }
+
+      .hero-actions .btn {
+        width: 100%;
+      }
+
+      .hero-telemetry-card {
+        padding: 1.25rem;
+      }
+
+      section {
+        padding: 3.35rem 0;
+      }
+
+      .section-header {
+        margin-bottom: 2.1rem;
+      }
+
+      .critical-banner {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1rem 1.15rem;
+      }
+
+      .blynk-dashboard-shell {
+        padding: 1.1rem;
+        border-radius: 18px;
+      }
+
+      .blynk-top-bar {
+        padding-bottom: 1rem;
+        margin-bottom: 1.2rem;
+      }
+
+      .blynk-app-title {
+        font-size: 1.25rem;
+      }
+
+      .blynk-volume-pill {
+        font-size: 0.76rem;
+        padding: 0.36rem 0.75rem;
+      }
+
+      .simulator-controls-panel {
+        padding: 1.05rem 1.1rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .quick-actions-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.55rem;
+      }
+
+      .action-chip {
+        font-size: 0.78rem;
+        padding: 0.58rem 0.5rem;
+      }
+
+      /* En celulares mantenemos lado a lado Tanque + Nivel del Agua igual que en la App Blynk */
+      .blynk-primary-widgets {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1.15rem;
+      }
+
+      .blynk-widget-card {
+        padding: 0.95rem 0.65rem;
+      }
+
+      .widget-caption {
+        font-size: 0.88rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .blynk-rect-tank {
+        height: 175px;
+      }
+
+      .tank-volume-overlay {
+        left: 6px;
+        right: 6px;
+        bottom: 6px;
+        padding: 0.25rem 0.45rem;
+        font-size: 0.68rem;
+      }
+
+      .gauge-wrapper {
+        width: 100%;
+        max-width: 165px;
+        height: 175px;
+      }
+
+      .gauge-svg {
+        width: 156px;
+        height: 145px;
+      }
+
+      .gauge-number {
+        font-size: 1.75rem;
+      }
+
+      .gauge-percent-sign {
+        font-size: 0.9rem;
+      }
+
+      .gauge-minmax-row {
+        width: 106px;
+        margin-top: -10px;
+        font-size: 0.78rem;
+      }
+
+      .blynk-leds-row {
+        padding: 1rem 0.5rem;
+        gap: 0.45rem;
+        margin-bottom: 1.15rem;
+      }
+
+      .led-column-label {
+        font-size: 0.78rem;
+      }
+
+      .blynk-big-led {
+        width: 48px;
+        height: 48px;
+      }
+
+      .blynk-big-led::after {
+        top: 6px;
+        left: 8px;
+        width: 17px;
+        height: 10px;
+      }
+
+      .blynk-history-card {
+        padding: 1rem 0.9rem;
+        margin-bottom: 1rem;
+      }
+
+      .chart-canvas-wrap {
+        height: 180px;
+      }
+
+      .range-pills {
+        gap: 0.25rem;
+      }
+
+      .range-pill {
+        padding: 0.3rem 0.65rem;
+        font-size: 0.75rem;
+      }
+
+      .hw-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-grid,
+      .creators-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 375px) {
+      .blynk-primary-widgets {
+        grid-template-columns: 1fr;
+      }
+
+      .blynk-rect-tank {
+        max-width: 210px;
+        height: 185px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Navbar Fija con Selector de Tema Claro / Oscuro -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </span>
+        <span>WaterWatch</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#simulador">Simulador</a>
+        <a href="#arquitectura">Arquitectura</a>
+        <a href="#funcionamiento">Funcionamiento</a>
+        <a href="#equipo">Equipo</a>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="nav-status-pill">
+          <span class="pulse-dot"></span>
+          <span>BLYNK • ONLINE</span>
+        </div>
+
+        <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Cambiar entre tema oscuro y claro">
+          <!-- Icono Sol (visible en modo oscuro para cambiar a claro) -->
+          <svg id="sunIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <!-- Icono Luna (visible en modo claro para cambiar a oscuro) -->
+          <svg id="moonIcon" style="display:none;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <span id="themeToggleLabel">Modo Claro</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Accesos rápidos táctiles en celulares -->
+    <nav class="mobile-subnav" aria-label="Navegación móvil">
+      <a href="#simulador">Simulador</a>
+      <a href="#arquitectura">Hardware</a>
+      <a href="#funcionamiento">Funcionamiento</a>
+      <a href="#equipo">Creadores</a>
+    </nav>
+  </header>
+
+  <!-- 2. Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+          <span>EICO - 5° Año I.P.P. • Proyecto IoT</span>
+        </div>
+
+        <h1>WaterWatch: Control Inteligente del Nivel de Agua en Tiempo Real</h1>
+        <p class="hero-desc">
+          Evitá desbordes y cortes inesperados de agua en hogares mediante medición ultrasónica sin contacto, conectividad Wi-Fi hacia la plataforma móvil Blynk y operación 100% autónoma a batería.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#simulador" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            Simulador en Vivo
+          </a>
+          <a href="#arquitectura" class="btn btn-secondary">
+            Especificaciones y Hardware
+          </a>
+        </div>
+      </div>
+
+      <!-- Panel Resumen del Prototipo -->
+      <aside class="hero-telemetry-card" aria-label="Características principales del sistema">
+        <div class="card-top-bar">
+          <span class="card-top-title">Telemetría &amp; Hardware</span>
+          <span class="mono" style="color:var(--status-ok); font-size:0.78rem; font-weight:700;">● BATERÍA 6.0V OK</span>
+        </div>
+
+        <div class="hero-feature-list">
+          <div class="hero-feature-item">
+            <div class="feature-icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <circle cx="8" cy="12" r="2.5"/>
+                <circle cx="16" cy="12" r="2.5"/>
+                <rect x="2" y="6" width="20" height="12" rx="3"/>
+              </svg>
+            </div>
+            <div>
+              <strong>Sensor Ultrasónico HC-SR04</strong>
+              <span>Medición sin contacto desde la tapa superior; libre de corrosión y contaminación.</span>
+            </div>
+          </div>
+
+          <div class="hero-feature-item">
+            <div class="feature-icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <rect x="2" y="7" width="16" height="10" rx="2"/>
+                <line x1="22" y1="11" x2="22" y2="13"/>
+              </svg>
+            </div>
+            <div>
+              <strong>Autonomía Total con 4 Pilas AA</strong>
+              <span>Alimentación regulada a VIN (~6.0V) con masa común y gabinete protector impreso en 3D.</span>
+            </div>
+          </div>
+
+          <div class="hero-feature-item">
+            <div class="feature-icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <rect x="5" y="2" width="14" height="20" rx="2"/>
+                <line x1="12" y1="18" x2="12.01" y2="18"/>
+              </svg>
+            </div>
+            <div>
+              <strong>Dashboard Blynk &amp; Alertas</strong>
+              <span>Monitoreo desde el celular y notificación automática cuando el agua baja del 20%.</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 3. Panel Interactivo: Simulador de Telemetría en Vivo (Estilo Blynk) -->
+  <section id="simulador" class="simulator-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Telemetría Interactiva</span>
+        <h2>Simulador de Telemetría en Vivo</h2>
+        <p>Interfaz fiel a nuestra aplicación Blynk: visualizá el nivel del tanque, el medidor circular, el semáforo de estado y el historial de consumo en tiempo real.</p>
+      </div>
+
+      <!-- Banner de Alerta Crítica (< 20%) -->
+      <div id="criticalBanner" class="critical-banner" role="alert">
+        <div class="critical-banner-left">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <div>
+            <strong>¡ALERTA CRÍTICA BLYNK! Tanque Bajo (inferior al 20%)</strong>
+            <span>Notificación push disparada: reserva crítica de agua detectada.</span>
+          </div>
+        </div>
+        <button type="button" class="btn" style="background:#ffffff; color:#dc2626; padding:0.55rem 1.05rem; font-size:0.84rem;" onclick="applyPreset(100)">
+          Llenar 100%
+        </button>
+      </div>
+
+      <!-- Dashboard Estilo Blynk -->
+      <div class="blynk-dashboard-shell">
+        <!-- Barra Superior de la App -->
+        <div class="blynk-top-bar">
+          <div class="blynk-app-title">
+            <span>WaterWatch</span>
+            <span class="blynk-online-dot" title="Dispositivo Online"></span>
+          </div>
+
+          <div class="blynk-header-tools">
+            <span id="volumeSummaryPill" class="blynk-volume-pill">628 L / 1.000 L</span>
+            <div id="blynkBellIcon" class="blynk-bell-badge" title="Estado de Notificaciones">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controles Interactivos del Simulador (Arriba del Tanque y Nivel del Agua) -->
+        <div class="simulator-controls-panel" style="margin-bottom: 1.75rem;">
+          <div class="slider-label-row">
+            <label for="waterSlider">Simular Nivel de Agua del Tanque</label>
+            <span id="sliderPctReadout" class="mono" style="color: var(--accent-bright);">62,81%</span>
+          </div>
+          <input type="range" id="waterSlider" min="0" max="100" step="0.01" value="62.81">
+
+          <div class="quick-actions-grid">
+            <button type="button" class="action-chip" onclick="applyPreset(100)">
+              💧 Llenar 100%
+            </button>
+            <button type="button" class="action-chip" onclick="consumeStep()">
+              📉 Consumo -10%
+            </button>
+            <button type="button" class="action-chip" onclick="applyPreset(15)">
+              🚨 Tanque Bajo (15%)
+            </button>
+            <button type="button" id="autoDemoBtn" class="action-chip" onclick="toggleAutoDemo()">
+              ▶ Auto-Simulación
+            </button>
+          </div>
+        </div>
+
+        <!-- Fila 1: Tanque Rectangular + Medidor Circular "Nivel del Agua" -->
+        <div class="blynk-primary-widgets">
+          <!-- Widget Tanque -->
+          <div class="blynk-widget-card">
+            <span class="widget-caption">Tanque</span>
+            <div class="blynk-rect-tank">
+              <div id="liquidBody" class="liquid-body" style="color: #0ea5e9; height: 62.81%;">
+                <div class="liquid-waves">
+                  <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+                    <path d="M0,60 C200,120 400,0 600,60 C800,120 1000,0 1200,60 L1200,120 L0,120 Z"></path>
+                  </svg>
+                  <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+                    <path d="M0,60 C200,120 400,0 600,60 C800,120 1000,0 1200,60 L1200,120 L0,120 Z"></path>
+                  </svg>
+                </div>
+              </div>
+              <div class="tank-volume-overlay">
+                <span>RESERVA</span>
+                <span id="tankLitersText">628 L</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Widget Nivel del Agua (Gauge Circular) -->
+          <div class="blynk-widget-card">
+            <span class="widget-caption">Nivel del Agua</span>
+            <div class="gauge-wrapper">
+              <svg class="gauge-svg" viewBox="0 0 220 200" aria-hidden="true">
+                <!-- Arco de 240 grados (desde 150° hasta 390°), radio = 86 -->
+                <path class="gauge-track" d="M 35.5 143 A 86 86 0 1 1 184.5 143"></path>
+                <path id="gaugeArcPath" class="gauge-arc" d="M 35.5 143 A 86 86 0 1 1 184.5 143"></path>
+              </svg>
+              <div id="gaugeCenterValue" class="gauge-center-value">
+                <span id="gaugeNumberText" class="gauge-number">62,81</span>
+                <span class="gauge-percent-sign">%</span>
+              </div>
+              <div class="gauge-minmax-row">
+                <span>0</span>
+                <span>100</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fila 2: Semáforo de 3 LEDs Grandes (Tanque Normal / Tanque Medio / Tanque Bajo) -->
+        <div class="blynk-leds-row" aria-label="Indicadores LED de estado del tanque">
+          <div id="ledNormalItem" class="led-column-item active">
+            <span class="led-column-label">Tanque Normal</span>
+            <div class="blynk-big-led normal"></div>
+          </div>
+
+          <div id="ledMediumItem" class="led-column-item">
+            <span class="led-column-label">Tanque Medio</span>
+            <div class="blynk-big-led medium"></div>
+          </div>
+
+          <div id="ledLowItem" class="led-column-item">
+            <span class="led-column-label">Tanque Bajo</span>
+            <div class="blynk-big-led low"></div>
+          </div>
+        </div>
+
+        <!-- Fila 3: Gráfico Historial -->
+        <div class="blynk-history-card">
+          <div class="history-title-bar">
+            <div class="history-title-left">
+              <span class="history-green-dot"></span>
+              <span>Historial</span>
+            </div>
+            <span id="historyLastUpdate" class="mono" style="font-size:0.76rem; color:var(--text-muted);">En vivo</span>
+          </div>
+
+          <div class="chart-canvas-wrap">
+            <canvas id="historyChart"></canvas>
+          </div>
+
+          <div class="history-range-bar">
+            <div class="range-pills">
+              <button type="button" class="range-pill active" onclick="selectTimeRange(this)">En vivo</button>
+              <button type="button" class="range-pill" onclick="selectTimeRange(this)">1h</button>
+              <button type="button" class="range-pill" onclick="selectTimeRange(this)">6h</button>
+              <button type="button" class="range-pill" onclick="selectTimeRange(this)">1d</button>
+              <button type="button" class="range-pill" onclick="selectTimeRange(this)">1s</button>
+              <button type="button" class="range-pill" onclick="selectTimeRange(this)">1M</button>
+            </div>
+            <span class="mono" style="font-size:0.75rem; color:var(--text-muted);">V1 • Datastream</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Arquitectura del Hardware (6 Componentes) -->
+  <section id="arquitectura">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Ingeniería Embebida</span>
+        <h2>Arquitectura del Hardware</h2>
+        <p>Cada bloque electrónico fue seleccionado e interconectado para garantizar precisión en la medición, protección lógica y operación autónoma.</p>
+      </div>
+
+      <div class="hw-grid">
+        <!-- 1. Arduino Uno -->
+        <article class="hw-card">
+          <div>
+            <div class="hw-icon">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="4" width="16" height="16" rx="2"/>
+                <rect x="9" y="9" width="6" height="6"/>
+                <line x1="9" y1="1" x2="9" y2="4"/>
+                <line x1="15" y1="1" x2="15" y2="4"/>
+                <line x1="9" y1="20" x2="9" y2="23"/>
+                <line x1="15" y1="20" x2="15" y2="23"/>
+              </svg>
+            </div>
+            <h3>Arduino Uno</h3>
+            <p>Gestiona los disparos del sensor ultrasónico, filtra ruidos en la señal, calcula el porcentaje y litros restantes y transmite los datos por puerto serie.</p>
+          </div>
+          <div class="hw-tags">
+            <span class="hw-tag">ATmega328P</span>
+            <span class="hw-tag">Lógica 5V</span>
+            <span class="hw-tag">SoftwareSerial TX</span>
+          </div>
+        </article>
+
+        <!-- 2. NodeMCU ESP8266 V3 -->
+        <article class="hw-card">
+          <div>
+            <div class="hw-icon">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                <circle cx="12" cy="20" r="1"/>
+              </svg>
+            </div>
+            <h3>NodeMCU ESP8266 V3</h3>
+            <p>Establece la conexión Wi-Fi de 2.4 GHz, recibe las tramas procesadas desde el Arduino Uno y sincroniza los pines virtuales con la nube IoT de Blynk.</p>
+          </div>
+          <div class="hw-tags">
+            <span class="hw-tag">Wi-Fi 2.4 GHz</span>
+            <span class="hw-tag">Lógica 3.3V</span>
+            <span class="hw-tag">Blynk Cloud</span>
+          </div>
+        </article>
+
+        <!-- 3. Sensor Ultrasónico HC-SR04 -->
+        <article class="hw-card">
+          <div>
+            <div class="hw-icon">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="8" cy="12" r="3"/>
+                <circle cx="16" cy="12" r="3"/>
+                <rect x="2" y="6" width="20" height="12" rx="3"/>
+              </svg>
+            </div>
+            <h3>Sensor Ultrasónico HC-SR04</h3>
+            <p>Emite ondas ultrasónicas a 40 kHz desde la parte superior del tanque para medir la distancia hasta la superficie del agua sin contacto físico.</p>
+          </div>
+          <div class="hw-tags">
+            <span class="hw-tag">40 kHz</span>
+            <span class="hw-tag">2 cm – 400 cm</span>
+            <span class="hw-tag">Sin Contacto</span>
+          </div>
+        </article>
+
+        <!-- 4. Divisor de Tensión Resistivo -->
+        <article class="hw-card">
+          <div>
+            <div class="hw-icon">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="2 12 6 12 8 7 11 17 14 7 17 17 19 12 22 12"/>
+              </svg>
+            </div>
+            <h3>Divisor de Tensión Resistivo</h3>
+            <p>Adapta de forma segura la señal digital TX de 5V del Arduino Uno hacia el pin RX de 3.3V del ESP8266, evitando sobretensiones en el módulo Wi-Fi.</p>
+          </div>
+          <div class="hw-tags">
+            <span class="hw-tag">5V → 3.3V</span>
+            <span class="hw-tag">Protección RX</span>
+            <span class="hw-tag">Resistencias 1 kΩ</span>
+          </div>
+        </article>
+
+        <!-- 5. Alimentación Autónoma -->
+        <article class="hw-card">
+          <div>
+            <div class="hw-icon">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="7" width="16" height="10" rx="2"/>
+                <line x1="22" y1="11" x2="22" y2="13"/>
+                <line x1="6" y1="10" x2="6" y2="14"/>
+                <line x1="10" y1="10" x2="10" y2="14"/>
+              </svg>
+            </div>
+            <h3>Alimentación Autónoma</h3>
+            <p>Pack de 4 pilas AA (~6.0V) conectado a los pines VIN con masa común (GND), alojado junto a la electrónica en una carcasa protectora impresa en 3D.</p>
+          </div>
+          <div class="hw-tags">
+            <span class="hw-tag">4x Pilas AA (~6V)</span>
+            <span class="hw-tag">VIN + GND Común</span>
+            <span class="hw-tag">Carcasa 3D</span>
+          </div>
+        </article>
+
+        <!-- 6. App Móvil Blynk IoT -->
+        <article class="hw-card">
+          <div>
+            <div class="hw-icon">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="5" y="2" width="14" height="20" rx="2"/>
+                <line x1="12" y1="18" x2="12.01" y2="18"/>
+              </svg>
+            </div>
+            <h3>App Móvil Blynk IoT</h3>
+            <p>Interfaz móvil en tiempo real con indicadores de nivel, lectura de volumen y notificaciones automáticas cuando el tanque alcanza niveles críticos.</p>
+          </div>
+          <div class="hw-tags">
+            <span class="hw-tag">iOS &amp; Android</span>
+            <span class="hw-tag">Alertas Push</span>
+            <span class="hw-tag">Tiempo Real</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Flujo de Funcionamiento Paso a Paso -->
+  <section id="funcionamiento" class="flow-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Ciclo Operativo</span>
+        <h2>Flujo de Funcionamiento</h2>
+        <p>Cuatro etapas sincronizadas que transforman un eco ultrasónico en una alerta preventiva en el bolsillo del usuario.</p>
+      </div>
+
+      <div class="flow-grid">
+        <div class="flow-step">
+          <div class="flow-num">01</div>
+          <h3>Medición Ultrasónica</h3>
+          <p>El sensor HC-SR04 emite pulsos de sonido de alta frecuencia hacia el agua y mide el tiempo de rebote para determinar la distancia exacta.</p>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-num">02</div>
+          <h3>Procesamiento y Adaptación Lógica</h3>
+          <p>Arduino Uno convierte la distancia en porcentaje y volumen, enviando la trama a través del divisor resistivo de 5V a 3.3V.</p>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-num">03</div>
+          <h3>Transmisión Wi-Fi a Blynk</h3>
+          <p>El módulo NodeMCU ESP8266 recibe la lectura serial y la publica de forma inalámbrica en los pines virtuales de la nube Blynk.</p>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-num">04</div>
+          <h3>Alerta y Prevención</h3>
+          <p>El usuario visualiza el nivel desde su celular y recibe alertas inmediatas antes de que el tanque se vacíe o desborde.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Footer Completo con Creadores -->
+  <footer id="equipo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-project-info">
+          <h3>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2.4">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+            <span>WaterWatch</span>
+          </h3>
+          <p>
+            Sistema IoT de monitoreo preventivo del nivel de agua desarrollado para la exposición técnica escolar, integrando electrónica embebida, telecomunicaciones Wi-Fi y diseño 3D.
+          </p>
+          <span class="school-badge">EICO - 5° Año I.P.P. • Exposición Técnica</span>
+        </div>
+
+        <div class="creators-section">
+          <h4>Creadores del Proyecto</h4>
+          <div class="creators-cards">
+            <div class="creator-card">
+              <div class="creator-avatar">SL</div>
+              <strong>Sermiños Lionel</strong>
+              <span>Armado de Hardware &amp; Prototipo</span>
+            </div>
+
+            <div class="creator-card">
+              <div class="creator-avatar">CL</div>
+              <strong>Choque Leandro</strong>
+              <span>Programación &amp; Firmware IoT</span>
+            </div>
+
+            <div class="creator-card">
+              <div class="creator-avatar">JF</div>
+              <strong>Junco Facundo</strong>
+              <span>Diseño &amp; Modelo 3D</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>WaterWatch — Monitoreo Inteligente del Nivel de Agua.</span>
+        <span class="mono">© 2026 • EICO 5° Año I.P.P.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       JavaScript Autocontenido: Gestión de Tema, Simulador Blynk y Canvas
+       ========================================================================== -->
+  <script>
+    // --------------------------------------------------------------------------
+    // 1. Configuración y Estado del Simulador (Tanque Domiciliario 1.000 L)
+    // --------------------------------------------------------------------------
+    const TANK_CAPACITY_LITERS = 1000;
+    let currentLevel = 62.81;
+    let demoInterval = null;
+    const historyData = [100, 96.4, 92.8, 91.5, 84.2, 82.9, 78.6, 74.3, 69.8, 66.5, 62.81];
+
+    // --------------------------------------------------------------------------
+    // 2. Gestión de Tema Claro / Oscuro con persistencia en localStorage
+    // --------------------------------------------------------------------------
+    const rootEl = document.documentElement;
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeToggleLabel = document.getElementById('themeToggleLabel');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    const canvas = document.getElementById('historyChart');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+
+    function applyTheme(theme) {
+      if (theme === 'light') {
+        rootEl.setAttribute('data-theme', 'light');
+        themeToggleLabel.textContent = 'Modo Oscuro';
+        sunIcon.style.display = 'none';
+        moonIcon.style.display = 'block';
+      } else {
+        rootEl.removeAttribute('data-theme');
+        themeToggleLabel.textContent = 'Modo Claro';
+        sunIcon.style.display = 'block';
+        moonIcon.style.display = 'none';
+      }
+      localStorage.setItem('waterwatch-theme', theme);
+      if (typeof drawHistoryChart === 'function') {
+        drawHistoryChart();
+      }
+    }
+
+    const savedTheme = localStorage.getItem('waterwatch-theme') || 'dark';
+    applyTheme(savedTheme);
+
+    themeToggleBtn.addEventListener('click', () => {
+      const isLight = rootEl.getAttribute('data-theme') === 'light';
+      applyTheme(isLight ? 'dark' : 'light');
+    });
+
+    const waterSlider = document.getElementById('waterSlider');
+    const sliderPctReadout = document.getElementById('sliderPctReadout');
+    const liquidBody = document.getElementById('liquidBody');
+    const tankLitersText = document.getElementById('tankLitersText');
+    const volumeSummaryPill = document.getElementById('volumeSummaryPill');
+    const blynkBellIcon = document.getElementById('blynkBellIcon');
+    const historyLastUpdate = document.getElementById('historyLastUpdate');
+
+    const gaugeArcPath = document.getElementById('gaugeArcPath');
+    const gaugeCenterValue = document.getElementById('gaugeCenterValue');
+    const gaugeNumberText = document.getElementById('gaugeNumberText');
+    const GAUGE_ARC_LENGTH = 360.24; // 240 grados * PI * 86 / 180
+
+    if (gaugeArcPath) {
+      gaugeArcPath.style.strokeDasharray = `${GAUGE_ARC_LENGTH}`;
+    }
+
+    const ledNormalItem = document.getElementById('ledNormalItem');
+    const ledMediumItem = document.getElementById('ledMediumItem');
+    const ledLowItem = document.getElementById('ledLowItem');
+
+    const criticalBanner = document.getElementById('criticalBanner');
+    const autoDemoBtn = document.getElementById('autoDemoBtn');
+
+    function formatSpanishPct(value) {
+      return value.toFixed(2).replace('.', ',');
+    }
+
+    function pushHistory(val) {
+      historyData.push(val);
+      if (historyData.length > 22) {
+        historyData.shift();
+      }
+      drawHistoryChart();
+    }
+
+    function selectTimeRange(btn) {
+      document.querySelectorAll('.range-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      drawHistoryChart();
+    }
+
+    // --------------------------------------------------------------------------
+    // 3. Gráfico Historial estilo Blynk (Escala 0,00 a 100,00 en verde)
+    // --------------------------------------------------------------------------
+    function drawHistoryChart() {
+      if (!canvas || !ctx) return;
+      const isLight = rootEl.getAttribute('data-theme') === 'light';
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      const padLeft = 48;
+      const padRight = 10;
+      const padTop = 10;
+      const padBottom = 10;
+      const plotW = w - padLeft - padRight;
+      const plotH = h - padTop - padBottom;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const gridColor = isLight ? 'rgba(15, 23, 42, 0.07)' : 'rgba(148, 163, 184, 0.09)';
+      const yAxisTextColor = isLight ? '#15803d' : '#4ade80';
+
+      ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      for (let pct = 0; pct <= 100; pct += 10) {
+        const y = padTop + plotH * (1 - pct / 100);
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(w - padRight, y);
+        ctx.stroke();
+
+        ctx.fillStyle = yAxisTextColor;
+        ctx.fillText(`${pct},00`, padLeft - 7, y);
+      }
+
+      if (historyData.length < 2) return;
+
+      const stepX = plotW / (historyData.length - 1);
+      const lineStroke = isLight ? '#16a34a' : '#22c55e';
+      const areaTop = isLight ? 'rgba(22, 163, 74, 0.22)' : 'rgba(34, 197, 94, 0.22)';
+      const areaBottom = isLight ? 'rgba(22, 163, 74, 0.03)' : 'rgba(34, 197, 94, 0.02)';
+
+      const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+      grad.addColorStop(0, areaTop);
+      grad.addColorStop(1, areaBottom);
+
+      ctx.beginPath();
+      historyData.forEach((val, idx) => {
+        const x = padLeft + idx * stepX;
+        const y = padTop + plotH * (1 - val / 100);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.lineTo(padLeft + (historyData.length - 1) * stepX, padTop + plotH);
+      ctx.lineTo(padLeft, padTop + plotH);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      historyData.forEach((val, idx) => {
+        const x = padLeft + idx * stepX;
+        const y = padTop + plotH * (1 - val / 100);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = lineStroke;
+      ctx.lineWidth = 2.2;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+
+    // --------------------------------------------------------------------------
+    // 4. Actualización Integral del Simulador
+    // --------------------------------------------------------------------------
+    function updateSimulation(rawPct, recordPoint = true) {
+      const pct = Math.max(0, Math.min(100, Number(rawPct)));
+      currentLevel = pct;
+
+      const formattedPct = formatSpanishPct(pct);
+      waterSlider.value = pct;
+      sliderPctReadout.textContent = `${formattedPct}%`;
+      gaugeNumberText.textContent = formattedPct;
+
+      // Actualizar altura del tanque rectangular
+      liquidBody.style.height = `${pct}%`;
+
+      // Actualizar arco circular (Gauge)
+      const dashOffset = GAUGE_ARC_LENGTH * (1 - pct / 100);
+      gaugeArcPath.style.strokeDashoffset = `${dashOffset}`;
+
+      // Calcular litros restantes
+      const liters = Math.round((pct / 100) * TANK_CAPACITY_LITERS);
+      tankLitersText.textContent = `${liters.toLocaleString('es-AR')} L`;
+      volumeSummaryPill.textContent = `${liters.toLocaleString('es-AR')} L / 1.000 L`;
+
+      const now = new Date();
+      historyLastUpdate.textContent = `Actualizado ${now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+
+      // Actualizar Semáforo LED Blynk (Tanque Normal, Tanque Medio, Tanque Bajo)
+      ledNormalItem.classList.remove('active');
+      ledMediumItem.classList.remove('active');
+      ledLowItem.classList.remove('active');
+
+      if (pct < 20) {
+        ledLowItem.classList.add('active');
+        liquidBody.style.background = 'linear-gradient(180deg, #f87171 0%, #ef4444 100%)';
+        liquidBody.style.color = '#f87171';
+        gaugeArcPath.style.stroke = '#ef4444';
+        gaugeCenterValue.style.color = '#ef4444';
+        blynkBellIcon.classList.add('alerting');
+        criticalBanner.classList.add('active');
+      } else if (pct < 45) {
+        ledMediumItem.classList.add('active');
+        liquidBody.style.background = 'linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%)';
+        liquidBody.style.color = '#fbbf24';
+        gaugeArcPath.style.stroke = '#f59e0b';
+        gaugeCenterValue.style.color = '#f59e0b';
+        blynkBellIcon.classList.remove('alerting');
+        criticalBanner.classList.remove('active');
+      } else {
+        ledNormalItem.classList.add('active');
+        liquidBody.style.background = 'linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%)';
+        liquidBody.style.color = '#0ea5e9';
+        gaugeArcPath.style.stroke = '#0ea5e9';
+        gaugeCenterValue.style.color = '#0ea5e9';
+        blynkBellIcon.classList.remove('alerting');
+        criticalBanner.classList.remove('active');
+      }
+
+      if (recordPoint) {
+        pushHistory(pct);
+      } else {
+        drawHistoryChart();
+      }
+    }
+
+    function stopAutoDemo() {
+      if (demoInterval) {
+        clearInterval(demoInterval);
+        demoInterval = null;
+        autoDemoBtn.classList.remove('demo-running');
+        autoDemoBtn.textContent = '▶ Auto-Simulación';
+      }
+    }
+
+    function applyPreset(targetPct) {
+      stopAutoDemo();
+      updateSimulation(targetPct, true);
+    }
+
+    function consumeStep() {
+      stopAutoDemo();
+      updateSimulation(Math.max(0, Number((currentLevel - 10).toFixed(2))), true);
+    }
+
+    function toggleAutoDemo() {
+      if (demoInterval) {
+        stopAutoDemo();
+        return;
+      }
+
+      if (currentLevel <= 12) {
+        updateSimulation(92.5, true);
+      }
+
+      autoDemoBtn.classList.add('demo-running');
+      autoDemoBtn.textContent = '⏸ Pausar Demo';
+
+      demoInterval = setInterval(() => {
+        const nextVal = Number((currentLevel - 2.65).toFixed(2));
+        if (nextVal <= 10) {
+          updateSimulation(10, true);
+          stopAutoDemo();
+        } else {
+          updateSimulation(nextVal, true);
+        }
+      }, 480);
+    }
+
+    waterSlider.addEventListener('input', (e) => {
+      stopAutoDemo();
+      updateSimulation(parseFloat(e.target.value), true);
+    });
+
+    window.addEventListener('resize', drawHistoryChart);
+
+    // Inicialización al cargar con el mismo valor de referencia de tu captura
+    updateSimulation(62.81, false);
+  </script>
+</body>
+</html>
